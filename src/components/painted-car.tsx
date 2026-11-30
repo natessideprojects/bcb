@@ -79,7 +79,7 @@ function HoodBadge({badge}: {badge: string}) {
   </g>;
 }
 
-const sprite = "/bumper-cars-v2.png";
+const sprite = "/bumper-cars-v2.webp";
 const blueSprite = {href: sprite, x: -100, width: 400, height: 200, preserveAspectRatio: "none"} as const;
 const filterRegion = {x: 0, y: 0, width: 100, height: 100, filterUnits: "userSpaceOnUse", colorInterpolationFilters: "sRGB"} as const;
 

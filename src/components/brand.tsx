@@ -24,7 +24,7 @@ export function Car({color = "#ec4c3e", className = "", skin, mascot, ...props}:
   const body = (key: string) => chosen?.category === "skin" && chosen.price > 0
     ? <PaintedCar key={key} theme={chosen.theme} color={chosen.color}/>
     : <svg key={key} x="0" y="3" width="64" height="64" viewBox={`${index % 4} ${Math.floor(index / 4)} 1 1`} overflow="hidden">
-        <image href="/bumper-cars-v2.png" width="4" height="2" preserveAspectRatio="none"/>
+        <image href="/bumper-cars-v2.webp" width="4" height="2" preserveAspectRatio="none"/>
       </svg>;
   return (
     <svg className={`${className} vehicle-${skin || "standard"}`} viewBox="0 0 64 70" role="img" aria-label="Bumper car" {...props}>

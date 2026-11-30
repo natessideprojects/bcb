@@ -39,7 +39,7 @@ export async function myRooms(user:string){
 export async function createRoom(user:User,map:MapId,pace:"quick"|"relaxed",open=false){
   await rate(user.id,"create",10,86400);
   const profile=await ensureProfile(user);user={...user,name:profile.driver_name};
-  const count=await db`SELECT count(*)::int AS n FROM bcb_rooms WHERE host_id=${user.id} AND status IN ('lobby','playing')`;
+  const count=await db`SELECT count(*)::int AS n FROM bcb_rooms WHERE host_id=${user.id} AND ((status='lobby' AND updated_at>now()-interval '12 hours') OR (status='playing' AND updated_at>now()-interval '3 days'))`;
   if(count[0].n>=5)throw new HttpError(409,"You already host five open rooms. Close one before creating another.");
   const name=cleanName(user.name);
   const state:RoomState={map,pace,seats:[{id:user.id,name:open?openName(name):name,bot:false,ready:true,skin:profile.equipped_skin,mascot:profile.equipped_mascot}],banned:[],game:null,...(open?{open:true}:{})};
@@ -130,7 +130,7 @@ export async function mutateRoom(user:string,id:string,command:Command){
       case "pick":if(!r.state.game||r.status!=="playing")throw new HttpError(409,"There is no active round.");advanceGame(r.state.game,rng);submitPick(r.state.game,user,command.pick,command.round,rng);if(r.state.game.phase==="finished")r.status="finished";break;
       case "drawMidway":case "placeMidway":if(!r.state.game||r.status!=="playing")throw new HttpError(409,"There is no active race.");midwayAction(r.state.game,user,command.round,command.action==="drawMidway"?"reveal":"place",command.action==="placeMidway"?command.cardId:undefined,rng);if(r.state.game.phase==="finished")r.status="finished";break;
       case "policy":{if(!r.state.game||r.status!=="playing")throw new HttpError(409,"There is no active race.");if(r.state.game.players.some(p=>!p.bot&&r.state.game!.picks[p.id]))throw new HttpError(409,"A driver has locked in. Change responses before the next round's first pick.");r.state.game.players.find(p=>p.id===user)!.policy=command.policy;break;}
-      case "close":host();r.status="closed";break;
+      case "close":host();if(r.status==="playing"&&r.state.open)throw new HttpError(409,"An open race can’t be closed once it has started.");r.status="closed";break;
       case "tick":if(r.status==="lobby"&&r.state.open&&r.state.startsAt&&r.state.startsAt<=Date.now()){if(r.state.seats.length>=2)await startGame(tx,r);else r.state.startsAt=undefined;}
         else if(r.state.game&&r.status==="playing"){advanceGame(r.state.game,rng);if(r.state.game.phase==="finished")r.status="finished";}break;
     }

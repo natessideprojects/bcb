@@ -7,7 +7,7 @@ import {authClient} from "@/lib/auth/client";
 import {Brand,Car} from "./brand";
 import {GuestEntry} from "./guest-entry";
 export type AuthMode="sign-in"|"sign-up"|"forgot-password"|"reset-password";
-export function safeDestination(s:string|null){return s&&/^\/(profile|leaderboard|join\/[A-Fa-f0-9]{16}|room\/[0-9a-f-]{36})$/.test(s)?s:"/";}
+export function safeDestination(s:string|null){return s&&/^\/(profile|leaderboard|shop|join\/[A-Fa-f0-9]{16}|room\/[0-9a-f-]{36})$/.test(s)?s:"/";}
 export function AuthForm({mode}:{mode:AuthMode}){
   const router=useRouter(),params=useSearchParams(),next=safeDestination(params.get("next"));
   const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[name,setName]=useState(""),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");

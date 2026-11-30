@@ -14,7 +14,7 @@ export async function POST(req:Request){try{
   const h=await headers(),ip=(h.get("x-forwarded-for")||h.get("x-real-ip")||"local").split(",")[0].trim();
   const signedIn=await currentUser();if(signedIn&&!signedIn.guest)throw new HttpError(409,"You’re already signed in.");
   const existing=await readGuest();
-  if(!existing)await rate("ip:"+ip,"guest",12,3600);
+  if(!existing)await rate("ip:"+ip,"guest",12,3600);else await rate(existing.id,"guest-rename",5);
   const user={id:existing?.id||newGuestId(),name,isTest:true,guest:true};
   await ensureProfile(user);if(existing)await renameProfile(user,name);
   (await cookies()).set(GUEST_COOKIE,encodeGuest(user),guestCookie);
