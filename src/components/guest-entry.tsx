@@ -14,6 +14,6 @@ export function GuestEntry({next="/",label="Play as a guest"}:{next?:string;labe
     <label htmlFor="guest-name">Driver name</label>
     <div className="guest-row"><input id="guest-name" value={name} onChange={e=>setName(e.target.value)} placeholder={hint} maxLength={24} autoComplete="nickname"/><button className="button yellow" disabled={busy}>{busy?"Opening the gate…":label}<ArrowRight size={17}/></button></div>
     {error&&<p className="alert" role="alert">{error}</p>}
-    <p className="fine-print">No email or password. Your races and prizes stay on this device; create an account any time to keep them everywhere.</p>
+    <p className="fine-print">No email or password. Your races and prizes stay on this device. They can’t be moved to an account yet, so sign up first if you want to keep them.</p>
   </form>;
 }

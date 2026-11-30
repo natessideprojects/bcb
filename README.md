@@ -14,7 +14,7 @@ Checks: `npm run typecheck`, `npm test`, `npm run build`. `scripts/smoke-api.mjs
 
 The interface follows the design guide and tabletop concept: Bungee display lettering, Fredoka body text, popcorn cream, candy red, midway blue, yellow, mint and purple; county-fair lighting, glossy bumper car sprites, illustrated hazards, cream cards and marquee signs. Both fonts are self-hosted and their OFL licenses are in `public/fonts/`.
 
-`public/tabletop-concept.png` is the concept illustration. `fairground-board-v2.png` and `bumper-cars-v2.png` are generated game assets based on that concept. The functional track, numbers, hazards, statuses, deck counts and card text are drawn by the app from actual game state. The concept illustration's printed numbers are illustrative.
+`public/tabletop-concept.png` is the concept illustration. `fairground-board-v2.webp` and `bumper-cars-v2.webp` are generated game assets based on that concept. The functional track, numbers, hazards, statuses, deck counts and card text are drawn by the app from actual game state. The concept illustration's printed numbers are illustrative.
 
 ## Playtest limits
 
@@ -53,3 +53,15 @@ Every driver in a new room first claims one saved starter card, usable in round 
 The store at /shop has 30 skins (six free colors plus 24 ticket prizes) and 12 passengers. Preview combinations before spending. Purchases are server-priced, serialized under a profile lock and recorded once. Equipped looks appear in newly started races. Run db:setup for the additive inventory/equipment migration when setting up another environment. See PRIZE-BOOTH-DESIGN.md for card ordering, source research and future cosmetic effects.
 
 Validation includes 100 legacy and 100 interactive complete-game simulations, all 20 event actions, genuine multiplayer authentication/privacy/scoring, free equipment and purchase rejection checks. scripts/smoke-shop.mjs additionally funds ONLY an existing synthetic QA account, then tests concurrent paid-ticket purchases and race loadouts. Never run that test with a real user account.
+
+## Audit fixes — November 30, 2026
+- A host can no longer close an open race once it has started (the lobby close button is unchanged).
+- The five-room host cap only counts lobbies touched in the last 12 hours and races touched in the last 3 days, so abandoned rooms stop locking a host out.
+- Renaming a guest driver is rate-limited like other profile edits.
+- The public ladder shows names through the same filter as open-race seats.
+- The round timer corrects for the device clock using the server time, as the lobby countdown already did.
+- Leaving guest mode asks for confirmation, and the guest copy no longer promises that progress moves to an account.
+- `/shop` is an allowed post-sign-in destination.
+- The board and car sprite are WebP (4.2 MB of PNG down to 0.56 MB).
+
+Not changed, and still open from the same audit: the 4-second room polling cost, clean-up of old rooms, the Quick Match find-or-create race, ladder farming by idle seats, sound starting on the first key press, moving guest progress into an account, and the small-text, contrast and touch-target items in the game UI. Those need a product decision or a visual check in a running race.

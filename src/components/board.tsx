@@ -51,7 +51,7 @@ export function Board({game: g, userId, visual, motion = {}, fx = [], shake, spo
           <linearGradient id="sign-red" x2="0" y2="1"><stop stopColor="#e9503e"/><stop offset="1" stopColor="#9c252a"/></linearGradient>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
         </defs>
-        <image href="/fairground-board-v2.png" width="1000" height="730" preserveAspectRatio="none"/>
+        <image href="/fairground-board-v2.webp" width="1000" height="730" preserveAspectRatio="none"/>
 
         {/* Main floor: numbered sections, hazard sections tinted */}
         <g clipPath="url(#rink-floor)">

@@ -16,8 +16,11 @@ import {fairSound} from "@/lib/fair-audio";
 import {CONDITIONS,EVENTS,MAPS,type Policy} from "@/lib/game/catalog";
 import type {PublicRoom,Command} from "@/lib/rooms";
 
-function Timer({deadline,quick}:{deadline:number;quick:boolean}){
- const[now,setNow]=useState(Date.now()),warned=useRef(0);
+/** The round countdown, corrected for this device's clock the same way the lobby countdown is. */
+function Timer({deadline,quick,serverNow}:{deadline:number;quick:boolean;serverNow:number}){
+ const[local,setNow]=useState(Date.now()),warned=useRef(0),skew=useRef(0),seen=useRef(0);
+ if(seen.current!==serverNow){seen.current=serverNow;skew.current=serverNow-Date.now();}
+ const now=local+skew.current;
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(t);},[]);
  const secs=Math.max(0,Math.ceil((deadline-now)/1000));
  useEffect(()=>{if(quick&&secs===10&&warned.current!==deadline){warned.current=deadline;fairSound.effect("beep");fairSound.say("round_ten_seconds",2);}},[secs,quick,deadline]);
@@ -72,7 +75,7 @@ export function Race({id,user}:{id:string;user:{id:string;name:string}}){
   const hint=theater.active?"Your next hand is ready when the show ends. Tap Skip to jump ahead.":game.phase==="midway"?(game.midway?.starter?"Claim and place your starter card. It is ready for your first move.":"Draw and place earned cards before the next round. Click any saved card to inspect it."):peekCard?`${EVENTS[peekCard.kind].name}: ${EVENTS[peekCard.kind].text}`:finished?"":locked?"Cards flip when every driver locks in.":!me.active?(me.stalled?"Roll 4–6 at the start of next round to drive free. Defenses still protect you.":"Your saved defenses still protect you."):me.compelled?`Sauron’s curse (${me.curse} round${me.curse===1?"":"s"} left): only a direct bash moves you. Land one to break it early.`:"Higher cards move first. Land on a rival to bash them.";
   const lockedCount=game.players.filter(p=>p.active&&p.locked).length,activeCount=game.players.filter(p=>p.active).length;
   return <>
-   <header className="site-header race-header compact"><Brand/><div className="race-heading"><span className="eyebrow light">{room.pace==="quick"?"QUICK RACE":"LONG RACE"}{room.open?" · OPEN":""} · {game.trackLength||28} SECTIONS</span><strong>{MAPS[room.map].name} · {finished?"Final":`Round ${theater.active?theater.round:game.round}`}</strong></div>{(game.phase==="pick"||game.phase==="midway")&&!theater.active&&<Timer deadline={game.deadline} quick={room.pace==="quick"}/>}<nav><button className="text-button" aria-label="Rules" onClick={()=>setRules(true)}><Info size={17}/><span>Rules</span></button><Link href="/" className="text-button" aria-label="Your races"><ArrowLeft size={16}/><span>Races</span></Link></nav></header>
+   <header className="site-header race-header compact"><Brand/><div className="race-heading"><span className="eyebrow light">{room.pace==="quick"?"QUICK RACE":"LONG RACE"}{room.open?" · OPEN":""} · {game.trackLength||28} SECTIONS</span><strong>{MAPS[room.map].name} · {finished?"Final":`Round ${theater.active?theater.round:game.round}`}</strong></div>{(game.phase==="pick"||game.phase==="midway")&&!theater.active&&<Timer deadline={game.deadline} quick={room.pace==="quick"} serverNow={room.now}/>}<nav><button className="text-button" aria-label="Rules" onClick={()=>setRules(true)}><Info size={17}/><span>Rules</span></button><Link href="/" className="text-button" aria-label="Your races"><ArrowLeft size={16}/><span>Races</span></Link></nav></header>
    <main className="arena">
     {error&&<p className="alert arena-alert" role="alert">{error} <button onClick={()=>void load()}>Refresh</button></p>}
     <section className="arena-stage">

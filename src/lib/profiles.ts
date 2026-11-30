@@ -1,6 +1,7 @@
 import {db} from "./db";
 import type {TransactionSql} from "postgres";
 import type {Game} from "./game/engine";
+import {openName} from "./names";
 export type Profile={user_id:string;equipped_skin:string;equipped_mascot:string|null;driver_name:string;is_test:boolean;earned_tickets:number;wallet:number;races:number;wins:number;bashes:number;doubles:number;laps:number;best_score:number;points:number};
 const name=(s:string)=>s.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,24)||"Driver";
 export const tier=(points:number)=>points>=600?"Grand Champion":points>=300?"Blue Ribbon":points>=150?"Gold Ticket":points>=50?"Silver Ticket":"Bronze Ticket";
@@ -16,7 +17,7 @@ export async function account(user:{id:string;name:string;isTest?:boolean}){
  return {skin:p.equipped_skin,mascot:p.equipped_mascot,name:p.driver_name,earnedTickets:p.earned_tickets,wallet:p.wallet,races:p.races,wins:p.wins,bashes:p.bashes,doubles:p.doubles,laps:p.laps,bestScore:p.best_score,points:p.points,tier:tier(p.points),rank:p.races&&!p.is_test?ranking[0].rank:null,recent};
 }
 export async function renameProfile(user:{id:string;name:string;isTest?:boolean},driverName:string){await ensureProfile(user);await db`UPDATE bcb_profiles SET driver_name=${name(driverName)} WHERE user_id=${user.id}`;return account(user);}
-export async function rankings(viewer:string){const rows=await db<(Profile&{standing:number})[]>`SELECT *, (rank() OVER (ORDER BY points DESC,wins DESC,earned_tickets DESC))::int AS standing FROM bcb_profiles WHERE is_test=false AND races>0 ORDER BY points DESC,wins DESC,earned_tickets DESC,driver_name ASC LIMIT 50`;return rows.map(p=>({rank:p.standing,name:p.driver_name,points:p.points,tier:tier(p.points),wins:p.wins,races:p.races,tickets:p.earned_tickets,bashes:p.bashes,me:p.user_id===viewer}));}
+export async function rankings(viewer:string){const rows=await db<(Profile&{standing:number})[]>`SELECT *, (rank() OVER (ORDER BY points DESC,wins DESC,earned_tickets DESC))::int AS standing FROM bcb_profiles WHERE is_test=false AND races>0 ORDER BY points DESC,wins DESC,earned_tickets DESC,driver_name ASC LIMIT 50`;return rows.map(p=>({rank:p.standing,name:openName(p.driver_name),points:p.points,tier:tier(p.points),wins:p.wins,races:p.races,tickets:p.earned_tickets,bashes:p.bashes,me:p.user_id===viewer}));}
 // The room row is already locked. The receipt and totals commit in the SAME
 // transaction as the finished game. A retry never grants a second reward.
 export async function creditFinished(tx:TransactionSql,roomId:string,g:Game){
